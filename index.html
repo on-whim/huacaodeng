@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>非遗花草灯</title>
+<meta name="description" content="花草灯宣传保护网站">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+/* ============ GLOBAL ============ */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;600;700&display=swap');
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  font-family:"Noto Serif SC","宋体",Georgia,serif;
+  background:#0a0a0a;color:#e0d8cc;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased
+}
+/* No rounded corners anywhere */
+*{border-radius:0!important}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#111}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.18)}
+
+/* Fixed background layer */
+.bg-layer{
+  position:fixed;inset:0;z-index:-2;
+  background:url('images/background.png') center/cover no-repeat;
+  filter:blur(12px) brightness(0.35)
+}
+.bg-overlay{
+  position:fixed;inset:0;z-index:-1;
+  background:rgba(0,0,0,0.55)
+}
+
+/* ============ NAVIGATION ============ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  height:130px;background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px
+}
+.nav-top{display:flex;align-items:center;gap:14px}
+.nav-logo{height:55px}
+.nav-title{font-size:1.8rem;font-weight:300;color:#fff;letter-spacing:0.2em}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{
+  color:#ccc;text-decoration:none;font-size:0.95rem;letter-spacing:0.15em;
+  position:relative;padding-bottom:4px;cursor:pointer;
+  transition:color 0.3s
+}
+.nav-links a:hover{color:#e8c382}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:0;width:0;height:1px;
+  background:#e8c382;transition:width 0.3s
+}
+.nav-links a:hover::after{width:100%}
+
+/* ============ SECTIONS ============ */
+section{position:relative;padding:140px 6vw}
+
+/* ============ HOME ============ */
+#home{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center
+}
+#home .hero-title{
+  font-size:clamp(3.5rem,10vw,7rem);font-weight:200;color:#fff;letter-spacing:0.05em
+}
+#home .hero-sub{
+  font-size:clamp(1.2rem,3vw,2rem);font-weight:300;color:rgba(255,255,255,0.8);
+  margin-top:20px;letter-spacing:0.1em
+}
+
+/* ============ ZOUJIN ============ */
+.zoujin-grid{display:flex;gap:60px;align-items:flex-start}
+.zoujin-text{flex:1;min-width:0;padding-top:140px}
+.zoujin-text p{
+  font-size:1.2rem;line-height:2.5;color:#c8c0b4;margin-bottom:32px;text-indent:2em
+}
+.zoujin-gallery{
+  width:80px;flex-shrink:0;position:relative;display:flex;flex-direction:column;gap:28px;padding-top:60px
+}
+.zoujin-gallery img{
+  width:60px;display:block;border:1px solid rgba(255,255,255,0.12);
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);position:relative;
+  transition:transform 0.15s,box-shadow 0.15s
+}
+.zoujin-gallery img:hover{transform:scale(1.06);box-shadow:0 10px 32px rgba(0,0,0,0.7)}
+/* left-right staggered */
+.zoujin-gallery img:nth-child(odd){align-self:flex-start}
+.zoujin-gallery img:nth-child(even){align-self:flex-end}
+
+/* ============ JIYI ============ */
+.jiyi-grid{display:flex;gap:60px;align-items:flex-start}
+.jiyi-text{flex:1;min-width:0}
+.jiyi-text h3{
+  font-size:1.3rem;font-weight:600;color:#e8c382;margin:28px 0 14px;letter-spacing:0.08em
+}
+.jiyi-text h3:first-child{margin-top:0}
+.jiyi-text p{font-size:1.02rem;line-height:2.15;color:#c8c0b4;margin-bottom:16px;text-indent:2em}
+.jiyi-img-wrap{width:380px;flex-shrink:0}
+.jiyi-img-wrap img{width:100%;display:block;border:1px solid rgba(255,255,255,0.12);
+  box-shadow:0 6px 30px rgba(0,0,0,0.5)}
+
+/* ============ GONGXU (Timeline) ============ */
+.gongxu-layout{display:flex;gap:40px;min-height:580px}
+.timeline-col{width:18%;flex-shrink:0;position:relative}
+.timeline-line{
+  position:absolute;left:20px;top:0;bottom:0;width:1px;
+  background:rgba(232,195,130,0.35)
+}
+.timeline-nodes{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px}
+.tl-node{
+  cursor:pointer;padding:6px 0
+}
+.tl-node:nth-child(odd){padding-left:4px}
+.tl-node:nth-child(even){padding-left:40px}
+.tl-label{font-size:0.85rem;color:#6a5a4a;transition:color 0.4s;white-space:nowrap}
+.tl-node.active .tl-label{color:#e8c382}
+
+.panel-col{width:82%;position:relative}
+.gongxu-panel{
+  position:absolute;inset:0;
+  opacity:0;visibility:hidden;
+  transition:opacity 0.4s,visibility 0.4s;
+  padding:40px;overflow-y:auto;
+  background-size:cover;background-position:center;
+  background-repeat:no-repeat;
+  background-blend-mode:overlay;
+  background-color:rgba(10,10,10,0.85)
+}
+.gongxu-panel.active{opacity:1;visibility:visible;position:relative}
+.panel-text{max-width:80%;position:relative;z-index:1}
+.panel-text h3{font-size:1.2rem;font-weight:600;color:#e8c382;margin-bottom:16px;letter-spacing:0.06em}
+.panel-text p{font-size:0.95rem;line-height:2.1;color:#d0c8b8;margin-bottom:14px;text-indent:2em;text-shadow:0 0 8px rgba(0,0,0,0.7)}
+
+/* ============ NEIHAN ============ */
+.neihan-text{max-width:700px;margin:0 auto}
+.neihan-text p{font-size:1.05rem;line-height:2.2;color:#c8c0b4;margin-bottom:24px;text-indent:2em}
+.neihan-text .keyword{
+  color:#e8c382;transition:color 0.6s,text-shadow 0.6s;cursor:default
+}
+.neihan-text .keyword.lit{color:#e8c382;text-shadow:0 0 20px rgba(232,195,130,0.6)}
+
+/* ============ CHUANCHENG ============ */
+.chuancheng-text{max-width:700px;margin:0 auto 40px}
+.chuancheng-text p{font-size:1.05rem;line-height:2.2;color:#c8c0b4;margin-bottom:24px;text-indent:2em}
+
+.gallery-strip{
+  overflow:hidden;position:relative;margin:36px 0;padding:12px 0
+}
+.gallery-track{
+  display:flex;gap:16px;width:max-content;will-change:transform
+}
+.gallery-track img{
+  height:200px;width:auto;display:block;border:1px solid rgba(255,255,255,0.15);
+  box-shadow:0 8px 24px rgba(0,0,0,0.6);transition:transform 0.3s,box-shadow 0.3s;cursor:pointer
+}
+.gallery-track img:hover{transform:scale(1.06);box-shadow:0 12px 36px rgba(0,0,0,0.8)}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:768px){
+  .navbar{height:100px;gap:10px}
+  .nav-title{font-size:1.3rem}
+  .nav-links{gap:16px;font-size:0.8rem}
+  section{padding:100px 5vw}
+  .zoujin-grid{flex-direction:column-reverse}
+  .zoujin-gallery{width:100%;flex-direction:row;flex-wrap:wrap;gap:12px}
+  .zoujin-gallery img{width:60px;align-self:auto!important}
+  .jiyi-grid{flex-direction:column}
+  .jiyi-img-wrap{width:100%}
+  .gongxu-layout{flex-direction:column}
+  .timeline-col{width:100%}
+  .timeline-line{display:none}
+  .timeline-nodes{flex-direction:row;flex-wrap:wrap;gap:8px}
+  .tl-node{margin-left:0!important}
+  .panel-col{width:100%}
+  .gongxu-panel{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-layer"></div>
+<div class="bg-overlay"></div>
+
+<!-- ============ NAVIGATION ============ -->
+<nav class="navbar">
+  <div class="nav-top">
+    <img src="images/logo.png" class="nav-logo" alt="logo">
+    <span class="nav-title">非遗花草灯</span>
+  </div>
+  <ul class="nav-links">
+    <li><a data-target="home">首页</a></li>
+    <li><a data-target="zoujin">走进</a></li>
+    <li><a data-target="jiyi">技艺</a></li>
+    <li><a data-target="gongxu">工序</a></li>
+    <li><a data-target="neihan">内涵</a></li>
+    <li><a data-target="chuancheng">传承</a></li>
+  </ul>
+</nav>
+
+<!-- ============ 1. HOME ============ -->
+<section id="home">
+  <h1 class="hero-title">非遗花草灯</h1>
+  <p class="hero-sub">纸间花影，灯下千年</p>
+</section>
+
+<!-- ============ 2. ZOUJIN ============ -->
+<section id="zoujin">
+  <div class="zoujin-grid">
+    <div class="zoujin-text">
+      <!-- GSAP staggers these paragraphs -->
+    </div>
+    <div class="zoujin-gallery">
+      <!-- Images populated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. JIYI ============ -->
+<section id="jiyi">
+  <div class="jiyi-grid">
+    <div class="jiyi-text">
+      <!-- Content populated by JS -->
+    </div>
+    <div class="jiyi-img-wrap">
+      <img src="images/lantern6.png" alt="花草纸">
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. GONGXU ============ -->
+<section id="gongxu">
+  <div class="gongxu-layout">
+    <div class="timeline-col">
+      <div class="timeline-line"></div>
+      <div class="timeline-nodes" id="timelineNodes">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+    <div class="panel-col" id="panelCol">
+      <!-- Generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. NEIHAN ============ -->
+<section id="neihan">
+  <div class="neihan-text">
+    <p>花草灯不仅是一件美观的工艺品，更是一种精神的象征，承载着人们对美好生活的向往和追求。它以天然花草枝叶为装饰，寄托了人们对自然之美的热爱与对光明团圆的祈愿。尤其在重要的传统节日中，花草灯更被赋予了丰富的象征意义。</p>
+    <p>在象征层面，花草灯体现了多重文化价值：其一为<span class="keyword">团圆</span>——中秋时节点亮花草灯，为节日增添了浓浓的亲情与团圆的温暖；其二为<span class="keyword">光明</span>——灯光的透映象征着驱散黑暗、迎向希望；其三为<span class="keyword">自然</span>——将真实的花草封存于纸中，体现了中国人崇尚自然、天人合一的审美追求。正如活动参与者所感叹的，"当造纸术遇见花草，当纸张邂逅光影，花草灯把自然的纹路变成会发光的诗"。</p>
+    <p>从更广阔的视角看，花草灯是中华非遗文化的璀璨瑰宝，它不仅展现了中国优秀传统文化的深厚底蕴，更深刻体现了古代匠人精益求精、一丝不苟的制作精神。花草灯也在不同地域与百丈草灯、仙居针刺无骨花灯等各式地方花灯形成了丰富多彩的中国花灯文化谱系。其中，仙居针刺无骨花灯（又称仙居皤滩花灯）起源于唐朝，被誉为"中华第一灯"，其独特之处在于全灯没有骨架，由十几片甚至几十片刻有各种花纹图案的纸片粘贴而成，已在2006年被列入第一批国家级非物质文化遗产保护名录。</p>
+  </div>
+</section>
+
+<!-- ============ 6. CHUANCHENG ============ -->
+<section id="chuancheng">
+  <div class="gallery-strip" id="galleryTop"><div class="gallery-track" id="trackTop"></div></div>
+  <div class="chuancheng-text">
+    <p>花草灯，是中国人用纸与花写就的光的诗篇。它曾悬在元宵的檐下，摇在中秋的月影里，陪着一代又一代人度过那些被灯火温存过的夜晚。然而，当城市的霓虹越来越亮，当流水线制造的塑料灯笼越来越便宜、越来越随手可得，这项曾经家家户户都能触摸的手艺，正在现代生活的洪流中渐渐沉默下去。愿意花一整天去弯一根竹篾、裱一层花草纸的人，越来越少了。那些指尖与植物纤维之间的漫长对话，那些在灯光亮起时才能被看见的叶脉与花瓣的呼吸，正随着老一辈匠人的老去而悄然褪色。它没有被任何人刻意遗忘，却正在被加速的时代一点一点地推向边缘。</p>
+    <p>但我们相信，美好的事物值得被再一次看见。不需要每个人都会做一盏完美的花草灯，但需要足够多的人愿意走近它、了解它，愿意在节庆时选择一盏手作的花草灯，愿意带孩子来体验一次古法造纸的温度，愿意把这项技艺的故事讲给身边的人听。让非遗不再只是博物馆橱窗里静止的标本，而是活在掌心、亮在生活里的一束光。</p>
+    <p>请和我们一起，接住这盏正在风中摇曳的灯。让它在我们手中重新点燃，继续照亮下一个千年。</p>
+  </div>
+  <div class="gallery-strip" id="galleryBottom"><div class="gallery-track" id="trackBottom"></div></div>
+</section>
+
+<script>
+/* ============ HELPERS ============ */
+const $$=(s,p)=>Array.from((p||document).querySelectorAll(s));
+
+/* ============ DATA ============ */
+
+// 走进 section text
+const zoujinParagraphs = [
+  '花草灯，顾名思义，是以天然花草枝叶为饰，通过纸张裱糊、灯光透映形成独特光影效果的传统手工艺品。花草灯起源最早可以追溯到东汉时期，距今已有近两千年的历史。它是中国非物质文化遗产的重要组成部分，作为中华非遗文化中的璀璨瑰宝，承载着几千年的历史与传承。',
+  '最早的花草灯，与古人的日常生活息息相关。古人在两千多年前发明了造纸术，在漫长的农耕时代里，人们用纸蒙住蜡烛做灯照明——纸灯笼亮起，月下光影浮动，尽显中国式浪漫。到了唐代，用花草纸制成灯笼已经相当盛行，每逢新年、元宵佳节等举国欢庆的节日，人们便用花草纸制成各式花灯以供观赏。花草灯就这样在灯会文化的滋养下，逐渐成为民间节庆中不可或缺的一道风景。'
+];
+
+// 技艺 section text
+const jiyiHTML = `
+<h3>花草纸</h3>
+<p>花草灯之所以独具韵味，关键在于其核心材料——花草纸。</p>
+<p>花草纸是一种源于中国最古老手工造纸法的特殊纸张。其制作方法颇为精妙：在未干的纸浆上铺上干花草，等待自然风干，纯天然的压花便造就了美丽的细纹。这种纸在半透明的纤维中，隐隐透出花瓣和叶脉的纹路，如同纸中琥珀，气质清新。</p>
+<p>花草纸的原料纸浆，多由构树皮加工而成。构树皮韧皮材质洁白，自古以来便是制纸的高级原料。制浆工艺繁琐耗时，需要经过削皮晾晒、水沤地蒸、浸泡等多道工序，最终将树皮变成柔软剔透的棉絮状纸浆。古法造纸素有"七十二道手"之说，蒸煮、打碓、碾穰、淘穰、抄捞，每一道工序都凝聚着匠人的心血。</p>
+<h3>压花</h3>
+<p>制作花草纸最富魅力的一步是压花。制作者将喜爱的花草按自己的构思摆放在纸浆上，可以随意构图，然后舀少许纸浆轻轻覆盖在花草之上，让花叶处于半露半隐之间，将花草永久封存在纸张之中，如同生长其中、永不凋零。一张张制作完成的花草纸，质地轻薄柔韧，天然的花草脉络清晰可触，带着古朴的毛边和自然的芬芳。</p>
+<p>在我国贵州丹寨的石桥村，古法造纸技艺传承至今并不断改良精进。当地匠人在构皮纸的基础上研发出花草纸，用花瓣、树叶嵌入皮纸纸浆，等纸浆晾晒干后，花瓣树叶便与纸浆融合成为一张完整而富有新意的纸张。石桥皮纸制作技艺属于唐代造纸工艺，至今仍沿用浸泡、石灰腌制、蒸煮、摊晒、日光漂白、打浆、抄纸、烤干等十多道纯天然手工工序制作，无任何化学原料。</p>
+<p>值得一提的是，富阳竹纸制作技艺等古法造纸技艺已被列入首批国家级非物质文化遗产代表性项目名录，花草纸正是这一类古老非遗技艺在当代焕发出的崭新生命力。</p>
+`;
+
+// 工序 data
+const gongxuData = [
+  {
+    label:'总体介绍',img:'images/lantern6.png',
+    title:'总体介绍',
+    text:'花草灯的制作分为两大环节：一是准备花草纸，二是制作灯体。制作灯体时，需要先以竹篾搭建骨架。艺人将竹篾进行裁剪弯曲，用胶水固定形成花草灯的框架。传统制灯讲究骨架的稳固与造型的美感，竹篾在匠人指尖灵巧翻飞，花灯骨架便节节成形。骨架构好后，将花草纸裁剪成合适大小粘贴在框架上用作灯罩，再固定好灯串或蜡烛。当温暖柔和的灯光亮起，花草的脉络在光影中浮现，一盏古风浪漫的花草灯便大功告成。除了传统的竹篾骨架做法，当代手工体验中也衍生出多种简便的创意制作方式。有的活动以气球为灯体骨架基础，用胶水将餐巾纸一层层裱糊在气球表面形成灯罩，待半干时将精心挑选的干花、叶片粘贴其上；有的则用镊子夹取干花，以白乳胶轻涂花材背面，按照设计将花瓣、干草粘贴于灯罩之上，最后轻轻抚平定型。无论采用哪种方法，制作的乐趣都在于一粘一贴间对于自然之美和东方审美的细腻感悟。'
+  },
+  {
+    label:'材料准备',img:'images/make0.png',
+    title:'材料准备',
+    text:'制作一盏花草灯，是从与自然的轻声对话开始的。匠人会先备好竹篾、花草纸、干花、叶片、白乳胶、镊子、剪刀以及暖色灯串等材料。竹篾多选用三年以上的毛竹，取其皮部剖成细条，既有骨力又富弹性，日后才能在弯折间托起整盏灯的轻盈骨架。花草纸是灯的灵魂载体，它采用古法造纸技艺，在半透明的纤维中嵌入了真实的花瓣、草叶与植物茎脉，保留着植物天然的纹理、色泽与呼吸感，使灯罩在点亮之后能够呈现出一种薄雾穿花般的柔和通透。干花与叶片则需经过脱水、压平、保色等多道处理，既维持了原本的形态，又隐去了易腐的脆弱。匠人会根据心中灯体的造型与性情，提前挑选花材，或取春日雏菊的烂漫，或采秋时银杏的静美，在深深浅浅的色调与疏密节奏之间反复琢磨，让自然植物与东方审美在材料准备之初便悄然融为一体。白乳胶的黏稠度、镊子的夹持力、剪刀刃口的利落，乃至灯串色温的冷暖，都在这一刻被一一考量，仿佛为一首还没有落笔的诗，先备好了最柔软的意象。'
+  },
+  {
+    label:'裁剪竹篾',img:'images/make1.png',
+    title:'裁剪竹篾',
+    text:'竹篾是撑起花草灯风骨的第一根线条。制作时，先要将竹篾按照灯架图样裁剪成不同长度，长短只差一分，弧度便会走向另一番天地，因此每一次下剪都带着反复核对的审慎。随后，竹条要在匠人指间经历手工弯折。为了让竹纤维变得更加柔顺而不易劈裂，有时需要稍稍浸水或靠近温火轻烘，待竹篾微微出汗、热气带出清冽竹香之时，再顺势赋予它弧度——一压、一弯、一收，竹条在掌中渐渐生出圆润的曲线。匠人不断调整角度与弧度，像是和竹子进行一场无声的商量：弯得太急，会显出僵硬的棱角；曲得太缓，又会失却灯体的灵动。经年累月的经验让他们的指尖能敏锐地丈量出每一处受力点，让竹骨在保持足够强韧的同时，尽量减去一切多余的僵直，既守住整体结构的稳固，也兼顾到灯体外形的轻盈与飘逸。这一步极考验耐心，因为每一条竹篾的弯曲，都将直接描摹出未来灯身的轮廓与气韵。'
+  },
+  {
+    label:'搭建灯体骨架',img:'images/make2.png',
+    title:'搭建灯体骨架',
+    text:'竹篾处理妥当之后，便进入搭建灯体骨架的关键阶段，这也是花草灯从线条走向形体的时刻。艺人会将一根根弯好的竹篾依照设计依次排列，在交接处用胶水逐点固定，再辅以细绳捆扎，或借助小巧的卡扣进一步锁紧，使每一处节点都稳稳咬合。传统的花草灯讲究比例均衡与线条流畅，搭建时往往先定出上下围口与主要经线，再一一编织纬线般的横向竹圈，像燕子衔泥般层层累加。艺人的目光不停地游走于整体轮廓与局部细节之间，时而退远打量，时而凑近微调，用指尖轻压某一根稍稍冒出的竹条，或用掌心微微收拢一个弧度，让灯体慢慢生长出端然优雅的形态。随着骨架逐渐成型，花草灯的整体面貌也越来越清晰——即便还没有覆上纸面、没有点亮灯火，它那疏朗有致的身姿，已经透出一种独属于手工器物的沉静之美。在这一道道繁复而从容的工序里，竹骨仿佛被注入了时间的分量，将传统手工艺的韵味和匠人对完美曲线的执着，沉默而坚定地呈现出来。'
+  },
+  {
+    label:'粘贴花草纸',img:'images/make3.png',
+    title:'粘贴花草纸',
+    text:'骨架静立如初，接下来便是为它赋予肌肤与灵魂的工序——粘贴花草纸。匠人会将整张花草纸对照骨架的每一面先进行细心裁剪，留下恰好的边缘。纸中早已嵌着天然花瓣、叶片与植物纤维，它们或如云雾般散落，或沿纸纹静静延伸，薄而韧，透而藏。上纸时，白乳胶被均匀而轻巧地涂在竹骨表面，再将裁好的花草纸端端正正覆上去，然后用指尖或软刷由中心向四边轻缓推压，一点点赶出多余的空气，让纸张服帖地拥抱每一道竹弧，不起一丝褶皱与气泡。过程中尤其讲究花草分布的视觉节奏——有的地方花叶相依，浓淡相宜；有的地方则特意留白，为灯光留出呼吸的气口。这样，当光线穿过时，纸上的植物纹理便会显现出深浅不一的剪影，细密的纤维如同被晨曦浸透的薄绢，而那些被半隐半现封存起来的花瓣，也仿佛有了微微颤动的生命感。粘贴完成后，整盏灯既保留了足够柔和的透光性，又获得了一种古朴而灵动的艺术观赏性，像是把一整个季节的自然都收拢进了方寸之间的纸面里。'
+  },
+  {
+    label:'装饰花材与安装灯光',img:'images/make4.png',
+    title:'装饰花材与安装灯光',
+    text:'当灯罩基础温润完整地立在眼前时，制作者便进入了更为细腻的润饰阶段。匠人会手持镊子，像作工笔画一般，在灯罩表面仔细摆放预先挑选好的干花、叶片等装饰材料，调整每一朵花的朝向、每一片叶的伸展角度，讲究高低错落、藏露有致。随后，以白乳胶轻轻点涂在花材背面，小心翼翼加以固定，再用指尖或软胶片轻轻压贴片刻，让花叶在不失立体感的前提下紧密附着于纸上，仿佛是原本就从纸面生长出来的。待花材全部落位，便将暖色的灯串或一盏小巧的LED光源安置于灯体内部。光源通常被隐藏在骨架之后，既不抢走花草纸本身的风采，又能在点亮的瞬间，让光线像被薄云滤过一般从纸层中温柔渗透出来。通电的那一刻，灯光与植物纹理渐渐交织在一起，原先静止的花瓣与叶脉被暖金色的光线一寸寸唤醒，轮廓变得柔软而生动，仿佛重新获得了呼吸与温度。花草与灯光这样彼此映照、相互成全，让整盏花草灯散发出一种只属于东方美学的浪漫气息——不夺目，却深深动人。'
+  },
+  {
+    label:'点亮成品',img:'images/make6.png',
+    title:'点亮成品',
+    text:'当所有工序一一落定，一盏完整的花草灯便在匠人手中安然诞生。手指轻轻拨动开关，暖黄色的灯光随即从花草纸的纤维间缓缓漫出，像是一轮被花瓣包裹的月亮在夜的帘幕下冉冉升起。天然植物的纹理在光影之间若隐若现，有的如薄雾中透出的远山剪影，有的如被阳光照透的蝉翼，层层叠叠，又虚实相生，营造出一种宁静、温润而充满诗意的氛围。行走的流光沿着竹骨温顺地流泻，在周围的墙壁或桌面上投下斑驳轻颤的花影。这样的灯，不只是用来照明的器物，更是一种可以捧在手心里的自然诗篇。无论是悬于传统节庆的檐下，置于庭院一角的石案，还是成为现代手工体验活动中人们静心制作的温暖成果，花草灯都静静承载着人们对自然之美与传统文化的细腻感悟。纸间花影，灯下千年，当这盏灯被点亮时，非遗技艺也在那一捧暖光里悄然流转，以一种温柔而坚定的姿态，融进当代生活的日夜与呼吸里。'
+  }
+];
+
+// Gallery images
+const galleryImgs = [
+  'images/lantern1.png',
+  'images/lantern2.jpg',
+  'images/lantern3.png',
+  'images/lantern4.png',
+  'images/lantern5.png',
+  'images/lantern6.png',
+  'images/make6.png'
+];
+
+const zoujinImgs = [
+  'images/lantern1.png',
+  'images/lantern2.jpg',
+  'images/lantern4.png',
+  'images/lantern5.png'
+];
+
+/* ============ BUILD HTML ============ */
+
+// 走进 section
+const zoujinText = document.querySelector('#zoujin .zoujin-text');
+zoujinParagraphs.forEach(p => { const el=document.createElement('p');el.textContent=p;zoujinText.appendChild(el) });
+const zoujinGallery = document.querySelector('#zoujin .zoujin-gallery');
+zoujinImgs.forEach(src => { const img=document.createElement('img');img.src=src;img.alt='';zoujinGallery.appendChild(img) });
+
+// 技艺 section
+document.querySelector('#jiyi .jiyi-text').innerHTML = jiyiHTML;
+
+// 工序 section
+const timelineNodes = document.getElementById('timelineNodes');
+const panelCol = document.getElementById('panelCol');
+gongxuData.forEach((d,i)=>{
+  const node = document.createElement('div');
+  node.className = 'tl-node' + (i===0?' active':'');
+  node.dataset.index = i;
+  node.innerHTML = '<span class="tl-label">'+d.label+'</span>';
+  timelineNodes.appendChild(node);
+
+  const panel = document.createElement('div');
+  panel.className = 'gongxu-panel' + (i===0?' active':'');
+  panel.dataset.index = i;
+  panel.style.backgroundImage = 'url('+d.img+')';
+  panel.innerHTML = '<div class="panel-text"><h3>'+d.title+'</h3>'+d.text.split('。').filter(s=>s.trim()).map(s=>'<p>'+s+'。</p>').join('')+'</div>';
+  panelCol.appendChild(panel);
+});
+
+// Gallery tracks
+function buildTrack(id,imgs){
+  const track = document.getElementById(id);
+  // Two copies for seamless loop
+  for(let c=0;c<2;c++) imgs.forEach(src=>{
+    const img=document.createElement('img');img.src=src;img.alt='';track.appendChild(img)
+  });
+}
+buildTrack('trackTop',galleryImgs);
+buildTrack('trackBottom',galleryImgs);
+
+/* ============ GSAP + SCROLLTRIGGER ============ */
+gsap.registerPlugin(ScrollTrigger);
+
+// Home hero
+gsap.to('#home .hero-title',{opacity:1,y:0,duration:1.2,ease:'power3.out'});
+gsap.to('#home .hero-sub',{opacity:1,y:0,duration:1.2,delay:0.3,ease:'power3.out'});
+
+// 走进 animations
+gsap.fromTo('#zoujin .zoujin-text p',
+  {opacity:0,x:-40},{opacity:1,x:0,duration:0.8,stagger:0.2,ease:'power2.out',
+  scrollTrigger:{trigger:'#zoujin',start:'top 70%'}}
+);
+// Staggered images: staggered left-right slide in/out with ScrollTrigger
+$$('#zoujin .zoujin-gallery img').forEach((img,i)=>{
+  const dir = i%2===0 ? -80 : 80; // odd: from left, even: from right
+  gsap.fromTo(img,
+    {opacity:0,x:dir},
+    {
+      opacity:1,x:0,duration:0.7,delay:i*0.12,ease:'power2.out',
+      scrollTrigger:{trigger:img,start:'top 85%',end:'bottom 15%',toggleActions:'play reverse play reverse'}
+    }
+  );
+});
+
+// 技艺 animations
+gsap.fromTo('#jiyi .jiyi-text',
+  {opacity:0,y:40},{opacity:1,y:0,duration:0.9,ease:'power2.out',
+  scrollTrigger:{trigger:'#jiyi',start:'top 70%'}}
+);
+gsap.fromTo('#jiyi .jiyi-img-wrap img',
+  {opacity:0,x:50},{opacity:1,x:0,duration:0.9,ease:'power2.out',
+  scrollTrigger:{trigger:'#jiyi',start:'top 70%'}}
+);
+// Parallax on jiyi image
+gsap.to('#jiyi .jiyi-img-wrap',{
+  y:-60,scrollTrigger:{trigger:'#jiyi',start:'top bottom',end:'bottom top',scrub:true}
+});
+
+// 内涵 animations
+gsap.fromTo('#neihan .neihan-text',
+  {opacity:0,y:40},{opacity:1,y:0,duration:0.9,ease:'power2.out',
+  scrollTrigger:{trigger:'#neihan',start:'top 70%'}}
+);
+
+// Keyword glow animation
+const keywords = document.querySelectorAll('#neihan .keyword');
+keywords.forEach(kw=>{
+  ScrollTrigger.create({
+    trigger:kw,start:'top 80%',
+    onEnter:()=>{kw.classList.add('lit');setTimeout(()=>kw.classList.remove('lit'),1500)}
+  });
+});
+
+// 传承 animations
+gsap.fromTo('#chuancheng .chuancheng-text p',
+  {opacity:0,y:30},{opacity:1,y:0,duration:0.8,stagger:0.2,ease:'power2.out',
+  scrollTrigger:{trigger:'#chuancheng',start:'top 70%'}}
+);
+
+// Gallery infinite scroll - top (slower, leftwards)
+gsap.to('#trackTop',{
+  x:'-50%',duration:35,repeat:-1,ease:'none',
+  modifiers:{
+    x:gsap.utils.unitize(x=>parseFloat(x)%(document.getElementById('trackTop').scrollWidth/2))
+  }
+});
+// Gallery infinite scroll - bottom (faster)
+gsap.to('#trackBottom',{
+  x:'-50%',duration:28,repeat:-1,ease:'none',
+  modifiers:{
+    x:gsap.utils.unitize(x=>parseFloat(x)%(document.getElementById('trackBottom').scrollWidth/2))
+  }
+});
+
+// 传承 text
+gsap.fromTo('#chuancheng .chuancheng-text',
+  {opacity:0,y:40},{opacity:1,y:0,duration:0.9,ease:'power2.out',
+  scrollTrigger:{trigger:'#chuancheng',start:'top 70%'}}
+);
+
+/* ============ NAVIGATION ============ */
+document.querySelectorAll('.nav-links a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    const target = document.getElementById(a.dataset.target);
+    if(target){
+      gsap.to(window,{scrollTo:{y:target,offsetY:140},duration:0.8,ease:'power2.out'});
+    }
+  });
+});
+
+/* ============ GONGXU TIMELINE INTERACTION ============ */
+const tlNodes = document.querySelectorAll('.tl-node');
+const panels = document.querySelectorAll('.gongxu-panel');
+
+tlNodes.forEach(node=>{
+  node.addEventListener('mouseenter',()=>{
+    const idx = parseInt(node.dataset.index);
+    // Update active node
+    tlNodes.forEach(n=>n.classList.remove('active'));
+    node.classList.add('active');
+    // Switch panel
+    panels.forEach(p=>p.classList.remove('active'));
+    const panel = panels[idx];
+    panel.classList.add('active');
+    // Animate panel text
+    gsap.fromTo(panel.querySelector('.panel-text'),
+      {opacity:0,y:15},{opacity:1,y:0,duration:0.5,ease:'power2.out'}
+    );
+  });
+});
+</script>
+</body>
+</html>
